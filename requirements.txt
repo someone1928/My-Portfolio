@@ -1,0 +1,24 @@
+# Core Django
+django==5.2.16
+
+# Admin & Forms
+django-crispy-forms==2.6
+crispy-bootstrap5==2026.3
+
+# Content Processing
+django-markdownify==0.9.7
+
+# File Management
+django-cleanup==9.0.0
+
+# Image Processing
+pillow==12.3.0
+
+# Static Files & Production
+whitenoise==6.12.0
+gunicorn==23.0.0
+
+# Database & Config
+dj-database-url==2.3.0
+psycopg2-binary==2.9.10
+python-dotenv==1.0.1

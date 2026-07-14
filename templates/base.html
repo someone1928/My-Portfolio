@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}{{ SITE_NAME }} | Cyber Portfolio{% endblock %}</title>
+
+    <meta name="description" content="{{ SITE_DESCRIPTION }}">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Google Font -->
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&display=swap"
+          rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    <!-- Animated Background -->
+    <div class="background-glow"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark glass-nav fixed-top">
+
+        <div class="container">
+
+            <a class="navbar-brand fw-bold"
+               href="{% url 'core:home' %}">
+
+                <i class="bi bi-shield-lock-fill"></i>
+
+                TheWatchingOwl
+
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbar">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div class="collapse navbar-collapse"
+                 id="navbar">
+
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'core:home' %}">
+                            Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'projects:list' %}">
+                            Projects
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'writeups:list' %}">
+                            Writeups
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'blog:list' %}">
+                            Blog
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'core:about' %}">
+                            About
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'contact:contact' %}">
+                            Contact
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <!-- Main Content -->
+    <main class="page-content">
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer mt-5">
+
+        <div class="container text-center py-4">
+
+            <h5 class="text-purple">
+
+                {{ site_settings.site_name }}
+
+            </h5>
+
+            <p class="text-secondary mb-3">
+
+                Building secure systems • Learning every day • Sharing knowledge
+
+            </p>
+
+            <div class="social-links">
+
+                        <a href="{{ GITHUB_URL }}" class="social-icon" target="_blank" rel="noopener">
+                            <i class="bi bi-github"></i>
+                        </a>
+
+                        <a href="{{ LINKEDIN_URL }}" class="social-icon" target="_blank" rel="noopener">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+
+                        <a href="mailto:{{ CONTACT_EMAIL }}" class="social-icon">
+                            <i class="bi bi-envelope-fill"></i>
+                        </a>
+
+                    </div>
+
+                    <hr>
+
+                    <small class="text-secondary">
+
+                        &copy; {{ SITE_AUTHOR }} • Built with Django & Bootstrap
+
+                    </small>
+
+        </div>
+
+    </footer>
+
+    <!-- Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Main JS -->
+    <script src="{% static 'js/app.js' %}"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

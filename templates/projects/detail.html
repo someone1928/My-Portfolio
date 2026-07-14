@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static markdownify %}
+
+
+{% block title %}{{ project.title }} | The Watching Owl Portfolio{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+    <div class="container">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb bg-transparent p-0">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'projects:list' %}">Projects</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ project.title }}</li>
+            </ol>
+        </nav>
+
+        <!-- Project Header -->
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <h1 class="section-title">{{ project.title }}</h1>
+                <p class="text-gray lead">{{ project.short_description }}</p>
+                
+                <div class="mb-3">
+                    {% for badge in project.get_badges %}
+                    <span class="badge {{ badge.1 }} me-1">{{ badge.0 }}</span>
+                    {% endfor %}
+                </div>
+                
+                <div class="d-flex gap-3">
+                    {% if project.github_url %}
+                    <a href="{{ project.github_url }}" class="btn btn-outline-purple" target="_blank" rel="noopener">
+                        <i class="bi bi-github"></i> GitHub
+                    </a>
+                    {% endif %}
+                    {% if project.demo_url %}
+                    <a href="{{ project.demo_url }}" class="btn btn-outline-purple" target="_blank" rel="noopener">
+                        <i class="bi bi-box-arrow-up-right"></i> Live Demo
+                    </a>
+                    {% endif %}
+                    {% if project.documentation_url %}
+                    <a href="{{ project.documentation_url }}" class="btn btn-outline-purple" target="_blank" rel="noopener">
+                        <i class="bi bi-book"></i> Docs
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                {% if project.featured_image %}
+                <img src="{{ project.featured_image.url }}" class="img-fluid rounded" alt="{{ project.title }}">
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Project Details -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="glass-card mb-5">
+                    <h3 class="mb-4">Description</h3>
+                    <div class="markdown-content">
+                        {{ project.description|markdownify }}
+                    </div>
+                </div>
+
+                <!-- Technologies -->
+                {% if project.technologies %}
+                <div class="glass-card mb-5">
+                    <h3 class="mb-4">Technologies Used</h3>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for tech in project.get_tech_list %}
+                        <span class="badge bg-secondary">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Gallery -->
+                {% if project.images.all %}
+                <div class="glass-card mb-5">
+                    <h3 class="mb-4">Gallery</h3>
+                    <div class="row g-3">
+                        {% for image in project.images.all %}
+                        <div class="col-md-4">
+                            <img src="{{ image.image.url }}" class="img-fluid rounded" alt="{{ image.caption|default:project.title }}">
+                            {% if image.caption %}
+                            <small class="text-gray d-block mt-1 text-center">{{ image.caption }}</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Links -->
+                {% if project.links.all %}
+                <div class="glass-card mb-5">
+                    <h3 class="mb-4">Links</h3>
+                    <div class="row g-3">
+                        {% for link in project.links.all %}
+                        <div class="col-md-4">
+                            <a href="{{ link.url }}" class="btn btn-outline-purple w-100" target="_blank" rel="noopener">
+                                {% if link.icon %}<i class="bi {{ link.icon }}"></i> {% endif %}
+                                {{ link.title }}
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="glass-card mb-4 sticky-top" style="top: 100px;">
+                    <h4 class="mb-4">Project Info</h4>
+                    
+                    <dl class="row mb-3">
+                        <dt class="col-5 text-gray">Status</dt>
+                        <dd class="col-7">
+                            <span class="badge bg-{{ project.get_status_badge_class|default:'secondary' }}">{{ project.get_status_display }}</span>
+                        </dd>
+                        
+                        {% if project.start_date %}
+                        <dt class="col-5 text-gray">Started</dt>
+                        <dd class="col-7">{{ project.start_date|date:"M Y" }}</dd>
+                        {% endif %}
+                        
+                        {% if project.end_date %}
+                        <dt class="col-5 text-gray">Completed</dt>
+                        <dd class="col-7">{{ project.end_date|date:"M Y" }}</dd>
+                        {% endif %}
+                        
+                        <dt class="col-5 text-gray">Views</dt>
+                        <dd class="col-7">{{ project.view_count }}</dd>
+                        
+                        <dt class="col-5 text-gray">Stars</dt>
+                        <dd class="col-7">{{ project.stars_count }}</dd>
+                        
+                        <dt class="col-5 text-gray">Forks</dt>
+                        <dd class="col-7">{{ project.forks_count }}</dd>
+                    </dl>
+                    
+                    {% if project.category %}
+                    <div class="mb-3">
+                        <small class="text-gray">Category:</small>
+                        <div><a href="{{ project.category.get_absolute_url }}" class="text-purple">{{ project.category.name }}</a></div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if project.tags.all %}
+                    <div>
+                        <small class="text-gray">Tags:</small>
+                        <div class="mt-1">
+                            {% for tag in project.tags.all %}
+                            <a href="{{ tag.get_absolute_url }}" class="badge bg-secondary text-decoration-none me-1">{{ tag.name }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Related Projects -->
+                {% if related_projects %}
+                <div class="glass-card">
+                    <h4 class="mb-3">Related Projects</h4>
+                    <div class="list-group list-group-flush">
+                        {% for rel in related_projects %}
+                        <a href="{{ rel.get_absolute_url }}" class="list-group-item list-group-item-action bg-transparent border-secondary">
+                            {% if rel.thumbnail %}
+                            <img src="{{ rel.thumbnail.url }}" class="img-fluid me-2" style="width: 40px; height: 40px; object-fit: cover;" alt="{{ rel.title }}">
+                            {% endif %}
+                            <div class="d-inline-block">
+                                <div class="fw-bold">{{ rel.title }}</div>
+                                <small class="text-gray">{{ rel.short_description|truncatewords:10 }}</small>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

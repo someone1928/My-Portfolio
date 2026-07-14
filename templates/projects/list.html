@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block title %}Projects | The Watching Owl Portfolio{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+    <div class="container">
+
+        <!-- Page Header -->
+
+        <div class="text-center mb-5">
+
+            <h1 class="section-title">
+
+                My Projects
+
+            </h1>
+
+            <p class="section-subtitle">
+
+                A collection of cybersecurity tools, AI applications,
+                automation scripts, and research projects.
+
+            </p>
+
+        </div>
+
+        <!-- Projects -->
+
+        <div class="row g-4">
+
+            {% for project in page_obj %}
+
+            <div class="col-lg-4 col-md-6">
+
+                <div class="glass-card h-100">
+
+                    {% if project.thumbnail %}
+                    <img src="{{ project.thumbnail.url }}" class="img-fluid mb-3" alt="{{ project.title }}">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        {% for badge in project.get_badges %}
+                        <span class="badge {{ badge.1 }}">{{ badge.0 }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <h4>
+                        <a href="{{ project.get_absolute_url }}" class="text-light text-decoration-none">
+                            {{ project.title }}
+                        </a>
+                    </h4>
+
+                    <p class="text-gray">
+                        {{ project.short_description|truncatewords:25 }}
+                    </p>
+
+                    <div class="mt-4">
+                        <a href="{{ project.get_absolute_url }}"
+                           class="btn btn-purple btn-sm">
+                            View Project
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="col-12 text-center">
+                <div class="glass-card p-5">
+                    <h4>No projects yet</h4>
+                    <p class="text-gray">Projects will appear here once added in the admin panel.</p>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Projects pagination" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link bg-dark text-light border-secondary" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link bg-purple border-purple">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link bg-dark text-light border-secondary" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link bg-dark text-light border-secondary" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        <!-- CTA -->
+
+        <div class="glass-card text-center mt-5">
+
+            <h3>
+
+                More Projects Coming Soon 🚀
+
+            </h3>
+
+            <p class="text-gray">
+
+                This section will continue to grow with tools,
+                research, automation scripts, vulnerable machines,
+                and AI-powered security projects.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

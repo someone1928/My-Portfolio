@@ -1,0 +1,47 @@
+# Render Blueprint for portfolioCyberSec
+services:
+  # PostgreSQL Database
+  - type: pserv
+    name: portfolio-db
+    plan: free
+    envVars:
+      - key: POSTGRES_DB
+        value: portfolio
+      - key: POSTGRES_USER
+        value: portfolio
+      - key: POSTGRES_PASSWORD
+        generateValue: true
+
+  # Web Service
+  - type: web
+    name: portfolio-web
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn portfolioCyberSec.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DEBUG
+        value: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: portfolio-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SITE_NAME
+        value: The Watching Owl Portfolio
+      - key: SITE_AUTHOR
+        value: Animesh Acharya
+      - key: SITE_DESCRIPTION
+        value: Cybersecurity Portfolio - HTB Writeups, Projects, Blog
+      - key: CONTACT_EMAIL
+        value: animeshacharya507@gmail.com
+      - key: GITHUB_URL
+        value: https://github.com/someone1928
+      - key: LINKEDIN_URL
+        value: https://www.linkedin.com/in/animesh-acharya-44649140b
+      - key: ALLOWED_HOSTS
+        value: .onrender.com

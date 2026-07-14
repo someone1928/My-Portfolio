@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Writeups | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+    <div class="container">
+
+        <!-- Page Header -->
+        <div class="glass-card mb-5">
+            <h1 class="section-title">
+                Hack The Box & CTF Writeups
+            </h1>
+            <p class="text-gray">
+                A collection of retired HTB machine writeups, CTF solutions, techniques, privilege escalation notes and lessons learned.
+            </p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="glass-card text-center">
+                    <h2 class="text-purple">{{ stats.total }}</h2>
+                    <p class="text-gray">Total Writeups</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card text-center">
+                    <h2 class="text-purple">{{ stats.linux }}</h2>
+                    <p class="text-gray">Linux</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card text-center">
+                    <h2 class="text-purple">{{ stats.windows }}</h2>
+                    <p class="text-gray">Windows</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card text-center">
+                    <h2 class="text-purple">{{ stats.ad }}</h2>
+                    <p class="text-gray">Active Directory</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="glass-card mb-5">
+            <form method="GET" class="d-flex">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ search_query }}"
+                    class="form-control bg-dark text-light border-secondary me-2"
+                    placeholder="Search writeups...">
+                <button type="submit" class="btn btn-purple">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </form>
+        </div>
+
+        <!-- Filter Tags -->
+        <div class="mb-5">
+            <!-- Category Filters -->
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button class="btn btn-outline-purple btn-sm {% if not current_category and not current_difficulty and not current_os and not current_tag %}active{% endif %}"
+                        onclick="window.location='{% url 'writeups:list' %}'">
+                    All
+                </button>
+                {% for category in categories %}
+                <button class="btn btn-outline-purple btn-sm {% if current_category == category.slug %}active{% endif %}"
+                        onclick="window.location='{% url 'writeups:list' %}?category={{ category.slug }}'">
+                    <i class="bi bi-tag"></i> {{ category.name }}
+                </button>
+                {% endfor %}
+            </div>
+            
+            <!-- Difficulty Filters -->
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for diff in difficulties %}
+                <button class="btn btn-outline-purple btn-sm {% if current_difficulty == diff.slug %}active{% endif %}"
+                        onclick="window.location='{% url 'writeups:list' %}?difficulty={{ diff.slug }}'">
+                    <i class="bi bi-{{ diff.icon|default:'shield-lock' }}"></i> {{ diff.name }}
+                </button>
+                {% endfor %}
+            </div>
+            
+            <!-- OS Filters -->
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for os in os_list %}
+                <button class="btn btn-outline-purple btn-sm {% if current_os == os.slug %}active{% endif %}"
+                        onclick="window.location='{% url 'writeups:list' %}?os={{ os.slug }}'">
+                    <i class="bi {{ os.icon|default:'pc-display' }}"></i> {{ os.name }}
+                </button>
+                {% endfor %}
+            </div>
+            
+            <!-- Tag Filters -->
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for tag in tags %}
+                <button class="btn btn-outline-secondary btn-sm {% if current_tag == tag.slug %}active{% endif %}"
+                        onclick="window.location='{% url 'writeups:list' %}?tag={{ tag.slug }}'">
+                    <i class="bi bi-hash"></i> {{ tag.name }}
+                </button>
+                {% endfor %}
+            </div>
+            
+            <!-- Active Filters Display -->
+            {% if current_category or current_difficulty or current_os or current_tag %}
+            <div class="alert alert-dark border-secondary d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-gray small"><strong>Active filters:</strong></span>
+                
+                {% if current_category %}
+                {% with cat=current_category_obj %}
+                <span class="badge bg-purple d-inline-flex align-items-center gap-1">
+                    Category: {{ cat.name }}
+                    <a href="?{% if current_difficulty %}difficulty={{ current_difficulty }}&{% endif %}{% if current_os %}os={{ current_os }}&{% endif %}{% if current_tag %}tag={{ current_tag }}&{% endif %}" class="text-white text-decoration-none ms-1"><i class="bi bi-x"></i></a>
+                </span>
+                {% endwith %}
+                {% endif %}
+                
+                {% if current_difficulty %}
+                {% with diff=current_difficulty_obj %}
+                <span class="badge bg-{{ diff.color }} d-inline-flex align-items-center gap-1">
+                    Difficulty: {{ diff.name }}
+                    <a href="?{% if current_category %}category={{ current_category }}&{% endif %}{% if current_os %}os={{ current_os }}&{% endif %}{% if current_tag %}tag={{ current_tag }}&{% endif %}" class="text-white text-decoration-none ms-1"><i class="bi bi-x"></i></a>
+                </span>
+                {% endwith %}
+                {% endif %}
+                
+                {% if current_os %}
+                {% with os=current_os_obj %}
+                <span class="badge bg-secondary d-inline-flex align-items-center gap-1">
+                    OS: {{ os.name }}
+                    <a href="?{% if current_category %}category={{ current_category }}&{% endif %}{% if current_difficulty %}difficulty={{ current_difficulty }}&{% endif %}{% if current_tag %}tag={{ current_tag }}&{% endif %}" class="text-white text-decoration-none ms-1"><i class="bi bi-x"></i></a>
+                </span>
+                {% endwith %}
+                {% endif %}
+                
+                {% if current_tag %}
+                {% with tag=current_tag_obj %}
+                <span class="badge bg-outline-secondary d-inline-flex align-items-center gap-1">
+                    Tag: {{ tag.name }}
+                    <a href="?{% if current_category %}category={{ current_category }}&{% endif %}{% if current_difficulty %}difficulty={{ current_difficulty }}&{% endif %}{% if current_os %}os={{ current_os }}&{% endif %}" class="text-white text-decoration-none ms-1"><i class="bi bi-x"></i></a>
+                </span>
+                {% endwith %}
+                {% endif %}
+                
+                <a href="{% url 'writeups:list' %}" class="btn btn-sm btn-outline-purple ms-2"><i class="bi bi-trash"></i> Clear All</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Writeup Cards -->
+        <div class="row g-4">
+            {% for writeup in writeups %}
+            <div class="col-lg-4">
+                <div class="glass-card h-100">
+                    {% if writeup.featured_image %}
+                    <img src="{{ writeup.featured_image.url }}" class="img-fluid mb-3" alt="{{ writeup.title }}">
+                    {% endif %}
+                    
+                    <div class="mb-2">
+                        {% if writeup.os %}
+                        <span class="badge bg-success">{{ writeup.os.name }}</span>
+                        {% endif %}
+                        {% if writeup.difficulty %}
+                        <span class="badge bg-{{ writeup.difficulty.color }}">{{ writeup.difficulty.name }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <h4 class="mt-3">
+                        <a href="{{ writeup.get_absolute_url }}" class="text-light text-decoration-none">
+                            {{ writeup.title }}
+                        </a>
+                    </h4>
+                    
+                    <p class="text-gray">
+                        {{ writeup.short_description|truncatewords:25 }}
+                    </p>
+                    
+                    <div class="d-flex gap-2">
+                        <a href="{{ writeup.get_absolute_url }}"
+                           class="btn btn-purple btn-sm flex-grow-1">
+                            Read Writeup
+                        </a>
+                        {% if writeup.machine_name %}
+                        <a href="{{ writeup.htb_url }}" target="_blank" rel="noopener"
+                           class="btn btn-outline-purple btn-sm" title="HTB Machine">
+                            <i class="bi bi-box"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <div class="glass-card p-5">
+                    <h4>No writeups found</h4>
+                    <p class="text-gray">Writeups will appear here once published.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav aria-label="Writeups pagination" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link bg-dark text-light border-secondary" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_difficulty %}&difficulty={{ current_difficulty }}{% endif %}{% if current_os %}&os={{ current_os }}{% endif %}{% if current_tag %}&tag={{ current_tag }}{% endif %}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link bg-purple border-purple">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link bg-dark text-light border-secondary" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_difficulty %}&difficulty={{ current_difficulty }}{% endif %}{% if current_os %}&os={{ current_os }}{% endif %}{% if current_tag %}&tag={{ current_tag }}{% endif %}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link bg-dark text-light border-secondary" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_difficulty %}&difficulty={{ current_difficulty }}{% endif %}{% if current_os %}&os={{ current_os }}{% endif %}{% if current_tag %}&tag={{ current_tag }}{% endif %}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="glass-card text-center mt-5">
+            <h3>Knowledge Grows With Practice</h3>
+            <p class="text-gray">
+                New writeups will be published regularly as I solve
+                Hack The Box machines, CTFs, and build my own labs.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

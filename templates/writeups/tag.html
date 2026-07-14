@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tag.name }} Writeups | The Watching Owl Portfolio{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+    <div class="container">
+
+        <!-- Page Header -->
+        <div class="glass-card mb-5">
+            <h1 class="section-title">
+                <i class="bi bi-hash"></i> {{ tag.name }} Writeups
+            </h1>
+            <p class="text-gray">
+                Writeups tagged with <strong>{{ tag.name }}</strong>
+            </p>
+        </div>
+
+        <!-- Writeup Cards -->
+        <div class="row g-4">
+            {% for writeup in writeups %}
+            <div class="col-lg-4">
+                <div class="glass-card h-100">
+                    {% if writeup.featured_image %}
+                    <img src="{{ writeup.featured_image.url }}" class="img-fluid mb-3" alt="{{ writeup.title }}">
+                    {% endif %}
+                    
+                    <div class="mb-2">
+                        {% if writeup.os %}
+                        <span class="badge bg-success">{{ writeup.os.name }}</span>
+                        {% endif %}
+                        {% if writeup.difficulty %}
+                        <span class="badge bg-{{ writeup.difficulty.color }}">{{ writeup.difficulty.name }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <h4 class="mt-3">
+                        <a href="{{ writeup.get_absolute_url }}" class="text-light text-decoration-none">
+                            {{ writeup.title }}
+                        </a>
+                    </h4>
+                    
+                    <p class="text-gray">
+                        {{ writeup.short_description|truncatewords:25 }}
+                    </p>
+                    
+                    <div class="d-flex gap-2">
+                        <a href="{{ writeup.get_absolute_url }}"
+                           class="btn btn-purple btn-sm flex-grow-1">
+                            Read Writeup
+                        </a>
+                        {% if writeup.machine_name %}
+                        <a href="{{ writeup.htb_url }}" target="_blank" rel="noopener"
+                           class="btn btn-outline-purple btn-sm" title="HTB Machine">
+                            <i class="bi bi-box"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <div class="glass-card p-5">
+                    <h4>No writeups with this tag</h4>
+                    <p class="text-gray">Writeups will appear here once published with this tag.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav aria-label="Writeups pagination" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link bg-dark text-light border-secondary" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link bg-purple border-purple">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link bg-dark text-light border-secondary" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link bg-dark text-light border-secondary" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        <!-- Back to all -->
+        <div class="text-center mt-5">
+            <a href="{% url 'writeups:list' %}" class="btn btn-outline-purple">
+                <i class="bi bi-arrow-left"></i> Back to All Writeups
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

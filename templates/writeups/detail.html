@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% load static markdownify %}
+
+
+{% block title %}{{ writeup.title }} | The Watching Owl Portfolio{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+    <div class="container">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb bg-transparent p-0">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'writeups:list' %}">Writeups</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ writeup.title }}</li>
+            </ol>
+        </nav>
+
+        <!-- Writeup Header -->
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <h1 class="section-title">{{ writeup.title }}</h1>
+                
+                <div class="mb-3">
+                    {% if writeup.category %}
+                    <span class="badge bg-{{ writeup.category.color|default:'primary' }} me-1">
+                        <i class="bi {{ writeup.category.icon|default:'bi-tag' }}"></i> {{ writeup.category.name }}
+                    </span>
+                    {% endif %}
+                    
+                    {% if writeup.difficulty %}
+                    <span class="badge bg-{{ writeup.difficulty.color }} me-1">
+                        {{ writeup.difficulty.name }}
+                    </span>
+                    {% endif %}
+                    
+                    {% if writeup.os %}
+                    <span class="badge bg-{{ writeup.os.get_badge_class|default:'secondary' }} me-1">
+                        <i class="bi {{ writeup.os.icon|default:'bi-pc-display' }}"></i> {{ writeup.os.name }}
+                    </span>
+                    {% endif %}
+                    
+                    {% if writeup.points %}
+                    <span class="badge bg-warning text-dark me-1">
+                        <i class="bi bi-star-fill"></i> {{ writeup.points }} pts
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <p class="text-gray lead">{{ writeup.short_description }}</p>
+                
+                <div class="d-flex gap-3 flex-wrap">
+                    {% if writeup.htb_url %}
+                    <a href="{{ writeup.htb_url }}" class="btn btn-outline-purple" target="_blank" rel="noopener">
+                        <i class="bi bi-box"></i> HTB Machine
+                    </a>
+                    {% endif %}
+                    {% if writeup.github_url %}
+                    <a href="{{ writeup.github_url }}" class="btn btn-outline-purple" target="_blank" rel="noopener">
+                        <i class="bi bi-github"></i> GitHub
+                    </a>
+                    {% endif %}
+                    {% if writeup.download_url %}
+                    <a href="{{ writeup.download_url }}" class="btn btn-outline-purple" target="_blank" rel="noopener">
+                        <i class="bi bi-download"></i> Download Files
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                {% if writeup.featured_image %}
+                <img src="{{ writeup.featured_image.url }}" class="img-fluid rounded" alt="{{ writeup.title }}">
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Machine Info -->
+        {% if writeup.machine_name or writeup.release_date or writeup.retired_date %}
+        <div class="glass-card mb-5">
+            <h4 class="mb-3"><i class="bi bi-info-circle"></i> Machine Information</h4>
+            <div class="row">
+                {% if writeup.machine_name %}
+                <div class="col-md-4 mb-2">
+                    <small class="text-gray">Machine Name</small>
+                    <div class="fw-bold">{{ writeup.machine_name }}</div>
+                </div>
+                {% endif %}
+                {% if writeup.ip_address %}
+                <div class="col-md-4 mb-2">
+                    <small class="text-gray">IP Address</small>
+                    <div class="fw-bold font-monospace">{{ writeup.ip_address }}</div>
+                </div>
+                {% endif %}
+                {% if writeup.release_date %}
+                <div class="col-md-4 mb-2">
+                    <small class="text-gray">Release Date</small>
+                    <div>{{ writeup.release_date|date:"M d, Y" }}</div>
+                </div>
+                {% endif %}
+                {% if writeup.retired_date %}
+                <div class="col-md-4 mb-2">
+                    <small class="text-gray">Retired Date</small>
+                    <div>{{ writeup.retired_date|date:"M d, Y" }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Tags -->
+        {% if writeup.tags.all %}
+        <div class="glass-card mb-5">
+            <h4 class="mb-3"><i class="bi bi-tags"></i> Tags</h4>
+            <div class="d-flex flex-wrap gap-2">
+                {% for tag in writeup.tags.all %}
+                <a href="{% url 'writeups:tag' tag.slug %}" class="badge bg-secondary text-decoration-none">
+                    {{ tag.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Content -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="glass-card mb-5">
+                    <div class="markdown-content">
+                        {{ writeup.content|markdownify }}
+                    </div>
+                </div>
+
+                <!-- Images -->
+                {% if writeup.images.all %}
+                <div class="glass-card mb-5">
+                    <h4 class="mb-3"><i class="bi bi-images"></i> Screenshots</h4>
+                    <div class="row g-3">
+                        {% for image in writeup.images.all %}
+                        <div class="col-md-6">
+                            <img src="{{ image.image.url }}" class="img-fluid rounded" alt="{{ image.caption|default:writeup.title }}">
+                            {% if image.caption %}
+                            <small class="text-gray d-block mt-1 text-center">{{ image.caption }}</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="glass-card mb-4 sticky-top" style="top: 100px;">
+                    <h4 class="mb-3">Quick Info</h4>
+                    
+                    <dl class="row mb-3">
+                        {% if writeup.category %}
+                        <dt class="col-5 text-gray">Category</dt>
+                        <dd class="col-7"><a href="{{ writeup.category.get_absolute_url }}" class="text-purple">{{ writeup.category.name }}</a></dd>
+                        {% endif %}
+                        
+                        {% if writeup.difficulty %}
+                        <dt class="col-5 text-gray">Difficulty</dt>
+                        <dd class="col-7"><span class="badge bg-{{ writeup.difficulty.color }}">{{ writeup.difficulty.name }}</span></dd>
+                        {% endif %}
+                        
+                        {% if writeup.os %}
+                        <dt class="col-5 text-gray">OS</dt>
+                        <dd class="col-7"><span class="badge bg-{{ writeup.os.get_badge_class|default:'secondary' }}">{{ writeup.os.name }}</span></dd>
+                        {% endif %}
+                        
+                        {% if writeup.points %}
+                        <dt class="col-5 text-gray">Points</dt>
+                        <dd class="col-7">{{ writeup.points }}</dd>
+                        {% endif %}
+                        
+                        <dt class="col-5 text-gray">Views</dt>
+                        <dd class="col-7">{{ writeup.view_count }}</dd>
+                        
+                        <dt class="col-5 text-gray">Published</dt>
+                        <dd class="col-7">{{ writeup.published_at|date:"M d, Y" }}</dd>
+                    </dl>
+                    
+                    <hr>
+                    
+                    <!-- Related Writeups -->
+                    {% if related_writeups %}
+                    <h5 class="mb-3">Related Writeups</h5>
+                    <div class="list-group list-group-flush">
+                        {% for related in related_writeups %}
+                        <a href="{{ related.get_absolute_url }}" class="list-group-item list-group-item-action bg-transparent border-secondary">
+                            <div class="d-flex align-items-center">
+                                {% if related.featured_image %}
+                                <img src="{{ related.featured_image.url }}" class="me-2" style="width: 40px; height: 40px; object-fit: cover;" alt="{{ related.title }}">
+                                {% endif %}
+                                <div>
+                                    <div class="fw-bold small">{{ related.title }}</div>
+                                    <small class="text-gray">
+                                        {% if related.difficulty %}
+                                        <span class="badge bg-{{ related.difficulty.color }}">{{ related.difficulty.name }}</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

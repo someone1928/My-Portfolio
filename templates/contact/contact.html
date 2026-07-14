@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Contact | The Watching Owl Portfolio{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="glass-card text-center mb-5">
+            <h1 class="section-title">
+                Contact Me
+            </h1>
+            <p class="section-subtitle">
+                Interested in collaborating, discussing cybersecurity,
+                CTFs, research, or open-source projects?
+                Feel free to reach out.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Contact Information -->
+            <div class="col-lg-4">
+                <div class="glass-card h-100">
+                    <h3 class="mb-4">
+                        Connect
+                    </h3>
+
+                    <div class="mb-4">
+                        <h6 class="text-purple">
+                            <i class="bi bi-envelope-fill"></i>
+                            Email
+                        </h6>
+                        <p class="text-gray">
+                            <a href="mailto:{{ CONTACT_EMAIL }}" class="text-purple text-decoration-none">
+                                {{ CONTACT_EMAIL }}
+                            </a>
+                        </p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="text-purple">
+                            <i class="bi bi-github"></i>
+                            GitHub
+                        </h6>
+                        <p class="text-gray">
+                                                <a href="{{ GITHUB_URL }}" class="text-purple text-decoration-none" target="_blank" rel="noopener">
+                                                    {{ GITHUB_URL }}
+                                                </a>
+                                            </p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="text-purple">
+                            <i class="bi bi-linkedin"></i>
+                            LinkedIn
+                        </h6>
+                        <p class="text-gray">
+                                                <a href="{{ LINKEDIN_URL }}" class="text-purple text-decoration-none" target="_blank" rel="noopener">
+                                                    {{ LINKEDIN_URL }}
+                                                </a>
+                                            </p>
+                    </div>
+
+                    <div>
+                        <h6 class="text-purple">
+                            <i class="bi bi-terminal-fill"></i>
+                            Favorite Shell
+                        </h6>
+                        <p class="text-gray">
+                            zsh • Bash • PowerShell
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="col-lg-8">
+                <div class="glass-card">
+                    <h3 class="mb-4">
+                        Send a Message
+                    </h3>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    Name
+                                </label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    class="form-control bg-dark text-light border-secondary"
+                                    placeholder="Your Name"
+                                    required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    Email
+                                </label>
+                                <input
+                                    type="email"
+                                    name="email"
+                                    class="form-control bg-dark text-light border-secondary"
+                                    placeholder="Your Email"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Subject
+                            </label>
+                            <input
+                                type="text"
+                                name="subject"
+                                class="form-control bg-dark text-light border-secondary"
+                                placeholder="Subject"
+                                required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">
+                                Message
+                            </label>
+                            <textarea
+                                name="message"
+                                rows="7"
+                                class="form-control bg-dark text-light border-secondary"
+                                placeholder="Write your message..."
+                                required></textarea>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn btn-purple">
+                            <i class="bi bi-send-fill"></i>
+                            Send Message
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FAQ -->
+        <div class="glass-card mt-5">
+            <h3 class="mb-4">
+                Frequently Asked
+            </h3>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>
+                        Do you collaborate on projects?
+                    </h5>
+                    <p class="text-gray">
+                        Yes. I enjoy collaborating on
+                        cybersecurity, AI, automation,
+                        and open-source projects.
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <h5>
+                        Can I use your writeups?
+                    </h5>
+                    <p class="text-gray">
+                        Absolutely.
+                        Please provide proper attribution
+                        when sharing my work.
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <h5>
+                        Do you offer mentoring?
+                    </h5>
+                    <p class="text-gray">
+                        I occasionally mentor students
+                        interested in cybersecurity
+                        and CTFs. Feel free to reach out!
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <h5>
+                        What tools do you use?
+                    </h5>
+                    <p class="text-gray">
+                        Kali Linux, Burp Suite, Nmap,
+                        BloodHound, Ghidra, x64dbg,
+                        Python, Docker, and more.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
