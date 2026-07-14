@@ -1,6 +1,7 @@
 # Render Blueprint for portfolioCyberSec
+# https://render.com/docs/blueprint-spec
 services:
-  # PostgreSQL Database
+  # PostgreSQL Database (managed PostgreSQL)
   - type: pserv
     name: portfolio-db
     plan: free
@@ -16,21 +17,20 @@ services:
   - type: web
     name: portfolio-web
     plan: free
-    buildCommand: ./build.sh
-    startCommand: gunicorn portfolioCyberSec.wsgi:application --bind 0.0.0.0:$PORT
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn portfolioCyberSec.wsgi:application --bind 0.0.0.0:$PORT"
     envVars:
       - key: DEBUG
-        value: false
+        value: "false"
       - key: SECRET_KEY
         generateValue: true
       - key: ALLOWED_HOSTS
-        value: .onrender.com
+        value: ".onrender.com"
       - key: DATABASE_URL
         fromDatabase:
           name: portfolio-db
           property: connectionString
-      - key: SECRET_KEY
-        generateValue: true
       - key: SITE_NAME
         value: The Watching Owl Portfolio
       - key: SITE_AUTHOR
@@ -43,5 +43,3 @@ services:
         value: https://github.com/someone1928
       - key: LINKEDIN_URL
         value: https://www.linkedin.com/in/animesh-acharya-44649140b
-      - key: ALLOWED_HOSTS
-        value: .onrender.com
